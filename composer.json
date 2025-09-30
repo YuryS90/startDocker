@@ -1,0 +1,9 @@
+{
+  "require": {
+    "slim/slim": "^4.0",
+    "slim/psr7": "^0.6.0",
+    "php-di/php-di": "^6.0",
+    "php": "~7.4",
+    "ext-pdo": "*"
+  }
+}

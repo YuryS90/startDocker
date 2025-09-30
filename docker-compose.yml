@@ -1,0 +1,64 @@
+services:
+  nginx:
+    image: nginx:latest
+    volumes:
+      - ./:/var/www
+      - ./_docker/nginx/conf.d:/etc/nginx/conf.d
+    #      - ./var/cache:/var/www/var/cache
+    ports:
+      - 8876:80
+    depends_on:
+      - app
+    container_name: vitba_nginx
+    networks:
+      app-net:
+
+  app:
+    build:
+      context: .
+      dockerfile: _docker/app/Dockerfile
+    volumes:
+      - ./:/var/www
+    container_name: vitba_api
+    networks:
+      app-net:
+        aliases:
+          - php-fpm
+
+  mysql:
+    image: mysql:5.7
+    container_name: vitba_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vitba_db
+      MYSQL_USER: vitba_user
+      MYSQL_PASSWORD: vitba_pass
+    ports:
+      - 3307:3306
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      app-net:
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: vitba_phpmyadmin
+    restart: always
+    ports:
+      - 8890:80   # http://localhost:8890
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      - mysql
+    networks:
+      app-net:
+
+networks:
+  app-net:
+    name: public-net
+
+volumes:
+  db_data:
